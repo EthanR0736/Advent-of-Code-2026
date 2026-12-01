@@ -77,9 +77,13 @@ function IndexOfBottomThree($a) {
 }
 
 # process the IDList and find top and bottom three
-$result = IDListProcessor($IDList);
-$topThree = IndexOfTopThree($result);
-$bottomThree = indexOfBottomThree($result);
+#$result = IDListProcessor($IDList);
+#$topThree = IndexOfTopThree($result);
+#$bottomThree = indexOfBottomThree($result);
+
+# Attempt 2 after seeing Jason's Day 1
+$topThree = get-content $IDList | group | sort Count -descending | select -first 3 | %{[int32]$_.Name};
+$bottomThree = get-content $IDList | group | sort Count -descending | select -last 3 | %{[int32]$_.Name};
 
 Write-Host $topThree;
 Write-Host $bottomThree;
