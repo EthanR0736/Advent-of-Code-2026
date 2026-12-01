@@ -3,10 +3,13 @@
 # Inputs:
 # - ID List - .txt file newline delimited
 # Outputs:
-# - Top Three IDs in ID List
+# - Top Three and Bottom Three IDs in ID List
 
+# Take in IDList as command line argument
 param($IDList);
 
+# Counts the number of times each ID appears in the IDList - assumes all IDs are 3 digit.
+# Returns an array indexed by the IDs in the original list with how many times they appear as the value at that index
 function IDListProcessor($list) {
 	$items = Get-Content -Path $IDList;
 	
@@ -15,14 +18,12 @@ function IDListProcessor($list) {
 	foreach($id in $items) {
 		$idCount[$id]++;
 	}
-
-	$topThree = IndexOfTopThree($idCount);
 	
-	return $topThree;
+	return $idCount;
 }
 
-function IndexOfTopThree($a)
-{
+# Takes in a list and returns the indexes of the top three values in that list.
+function IndexOfTopThree($a) {
     $topThree = $null, $null, $null;
     $indexOfTopThree = -1, -1, -1;
 
@@ -33,23 +34,52 @@ function IndexOfTopThree($a)
         }		
     }
 	for ($i = 0; $i -lt $a.Length; ++$i) {
-        if (($topThree[1] -eq $null -or $a[$i] -gt $topThree[1]) -and $i -ne $indeOfTopThree[0]) {
+		if ($topThree[1] -eq $null -or $a[$i] -gt $topThree[1] -and $i -ne $indexOfTopThree[0]) {
             $topThree[1] = $a[$i];
             $indexOfTopThree[1] = $i;
         }		
     }
 	for ($i = 0; $i -lt $a.Length; ++$i) {
-        if (($topThree[2] -eq $null -or $a[$i] -gt $topThree[2]) -and ($i -ne $indeOfTopThree[0] -and $i -ne $indeOfTopThree[1])) {
+        if ($topThree[2] -eq $null -or $a[$i] -gt $topThree[2] -and $i -ne $indexOfTopThree[0] -and $i -ne $indexOfTopThree[1]) {
             $topThree[2] = $a[$i];
             $indexOfTopThree[2] = $i;
         }		
     }
-	
-	Write-Host $topThree;
 
     return $IndexOfTopThree;
 }
 
-$result = IDListProcessor($IDList);
+# Takes in a list and returns the indexes of the bottom three values in that list.
+function IndexOfBottomThree($a) {
+    $bottomThree = $null, $null, $null;
+    $indexOfBottomThree = -1, -1, -1;
 
-Write-Host $result;
+    for ($i = 0; $i -lt $a.Length; ++$i) {
+        if ($bottomThree[0] -eq $null -or $a[$i] -lt $bottomThree[0] -and $a[$i] -ne 0) {
+            $bottomThree[0] = $a[$i];
+            $indexOfBottomThree[0] = $i;
+        }		
+    }
+	for ($i = 0; $i -lt $a.Length; ++$i) {
+        if ($bottomThree[1] -eq $null -or $a[$i] -lt $bottomThree[1] -and $i -ne $indexOfBottomThree[0] -and $a[$i] -ne 0) {
+            $bottomThree[1] = $a[$i];
+            $indexOfBottomThree[1] = $i;
+        }		
+    }
+	for ($i = 0; $i -lt $a.Length; ++$i) {
+        if ($bottomThree[2] -eq $null -or $a[$i] -lt $bottomThree[2] -and $i -ne $indexOfBottomThree[0] -and $i -ne $indexOfBottomThree[1] -and $a[$i] -ne 0) {
+            $bottomThree[2] = $a[$i];
+            $indexOfBottomThree[2] = $i;
+        }		
+    }
+
+    return $IndexOfBottomThree;
+}
+
+# process the IDList and find top and bottom three
+$result = IDListProcessor($IDList);
+$topThree = IndexOfTopThree($result);
+$bottomThree = indexOfBottomThree($result);
+
+Write-Host $topThree;
+Write-Host $bottomThree;
