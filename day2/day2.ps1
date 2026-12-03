@@ -85,6 +85,6 @@ function findFarthest($c, $nr, $no, $ny, $ng, $nb, $nv) {
 	return $result;
 }
 
-$totalDistance = findDistance $programIn 1;
+$totalDistance = findDistance $programIn 0;
 
 Write-Host $totalDistance;
