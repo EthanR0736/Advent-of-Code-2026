@@ -8,10 +8,11 @@ param($buttonsIn);
 # Reutnrs all possible button combinations from that point.
 function processButtons ($buttonsIn) {
 	$buttons = get-content -Path $buttonsIn -Delimiter ' ';
+	$buttons[$buttons.length - 1] += " ";
 	$potentialFirsts = findPotentialFirsts $buttons;
 	
 	[string[]] $buttonCombinations = @();
-	foreach ($firstButton in $potentialFirsts) {
+	<# foreach ($firstButton in $potentialFirsts) {
 		$buttonCombinations += $firstButton;
 		foreach ($button2 in $buttons) {
 			$buttonCombinations += ($firstButton + $button2);
@@ -19,9 +20,36 @@ function processButtons ($buttonsIn) {
 				$buttonCombinations += ($firstButton + $button2 + $button3);
 			}
 		}
+	} #>
+	foreach ($firstButton in $potentialFirsts) {
+		Write-Host $firstButton;
+		$options = processButtonsAll($buttons, ($buttons.length - 1));
+		foreach ($option in $options) {
+			$buttonCombinations += ($firstButton + $option);
+		}
 	}
 	return $buttonCombinations;
 }
+
+function processAllButtonCombos ($buttons, $firsts) {
+	
+	
+	return $output;
+}
+
+<# function processButtonsAll ($buttons, $iteration) {
+	[string[]] $output = @();
+	if ($iteration -gt 0) {
+		foreach ($button in $buttons) {
+			$output += $button;
+			$options = processButtonsAll($buttons, ($iteration - 1));
+			foreach ($option in $options) {
+				$output += ($button + $option);
+			}
+		}
+	}
+	return $output;
+} #>
 
 # finds potential first buttons that can be pressed to get away from 0
 # [?] - where ? is a number
@@ -56,7 +84,7 @@ function asNum ($char) {
 # processes button combos
 # Does the math to find out what number pressing the buttons would produce, then adds it to the list.
 function processButtonCombos ($combos) {
-	[int[]] $outcomes = @();
+	[string[]] $outcomes = @();
 	foreach ($combo in $combos) {
 		$outcomes += processCombo($combo);
 	}
@@ -108,10 +136,25 @@ function processCombo($combo) {
 			}
 		}
 	}
-	Write-Host $combo
-	Write-Host $output;
-	$outputNum = [int]$output;
-	return $outputNum;
+	return ($output + ": " + $combo);
+}
+
+# Finds all the unique outcomes - removing duplicates
+function processOutcomes($outcomes) {
+	[string[]] $uniqueOutcomes = @();
+	:outer foreach ($outcome in $outcomes) {
+		$temp = $outcome -split ':';
+		$num1 = [int]$temp[0];
+		foreach ($uniqueOutcome in $uniqueOutcomes) {
+			$temp = $uniqueOutcome -split ':';
+			$num2 = [int]$temp[0];
+			if ($num1 -eq $num2) {
+				continue outer;
+			}
+		}
+		$uniqueOutcomes += $outcome;
+	}
+	return $uniqueOutcomes;
 }
 
 
@@ -119,4 +162,13 @@ function processCombo($combo) {
 
 
 $buttonCombos = processButtons($buttonsIn);
-$outcomes = processButtonCombos($buttonCombos);
+Write-Host $buttonCombos;
+#$outcomes = processButtonCombos($buttonCombos);
+#$uniqueOutcomes = processOutcomes($outcomes);
+#$sum = 0;
+#foreach ($outcome in $uniqueOutcomes) {
+#	Write-Host $outcome;
+#	$temp = $outcome -split ':';
+#	$sum += [int]$temp[0];
+#}
+#Write-Host $sum;
