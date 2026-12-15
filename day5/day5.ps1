@@ -3,6 +3,9 @@
 # Take in available buttons as command line argument
 param($buttonsIn);
 
+#Declare global variable for numbers found so far
+$currNums = @(0)*9999;
+
 # Processes buttons
 # First finds the buttons taht can be pressed first to get away from 0
 # Reutnrs all possible button combinations from that point.
@@ -21,35 +24,31 @@ function processButtons ($buttonsIn) {
 			}
 		}
 	} #>
-	foreach ($firstButton in $potentialFirsts) {
-		Write-Host $firstButton;
-		$options = processButtonsAll($buttons, ($buttons.length - 1));
-		foreach ($option in $options) {
-			$buttonCombinations += ($firstButton + $option);
+	foreach ($first in $potentialFirsts) {
+		$temp = (processCombo $first) -split ':';
+		if ($currNums[([int]$temp[0])] -eq 0) {
+			$currNums[([int]$temp[0])] = 1;
+			$buttonCombinations += $first;
 		}
+		$buttonCombinations += (processAllButtonCombos $buttons $first);
 	}
 	return $buttonCombinations;
 }
 
-function processAllButtonCombos ($buttons, $firsts) {
-	
-	
-	return $output;
-}
-
-<# function processButtonsAll ($buttons, $iteration) {
+function processAllButtonCombos ($buttons, $combo) {
 	[string[]] $output = @();
-	if ($iteration -gt 0) {
-		foreach ($button in $buttons) {
-			$output += $button;
-			$options = processButtonsAll($buttons, ($iteration - 1));
-			foreach ($option in $options) {
-				$output += ($button + $option);
+	foreach ($button in $buttons) {
+		$temp = (processCombo ($combo + $button)) -split ':';
+		if (([int]$temp[0]) -lt 9999) {
+			if ($currNums[([int]$temp[0])] -eq 0) {
+				$currNums[([int]$temp[0])] = 1;
+				$output += ($combo + $button);
+				$output += processAllButtonCombos $buttons ($combo + $button);
 			}
 		}
 	}
 	return $output;
-} #>
+}
 
 # finds potential first buttons that can be pressed to get away from 0
 # [?] - where ? is a number
@@ -162,13 +161,12 @@ function processOutcomes($outcomes) {
 
 
 $buttonCombos = processButtons($buttonsIn);
-Write-Host $buttonCombos;
-#$outcomes = processButtonCombos($buttonCombos);
-#$uniqueOutcomes = processOutcomes($outcomes);
-#$sum = 0;
-#foreach ($outcome in $uniqueOutcomes) {
-#	Write-Host $outcome;
-#	$temp = $outcome -split ':';
-#	$sum += [int]$temp[0];
-#}
-#Write-Host $sum;
+$outcomes = processButtonCombos($buttonCombos);
+$uniqueOutcomes = processOutcomes($outcomes);
+$sum = 0;
+foreach ($outcome in $uniqueOutcomes) {
+	Write-Host $outcome;
+	$temp = $outcome -split ':';
+	$sum += [int]$temp[0];
+}
+Write-Host $sum;
