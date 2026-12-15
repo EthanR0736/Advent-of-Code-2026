@@ -30,12 +30,13 @@ function processButtons ($buttonsIn) {
 			$currNums[([int]$temp[0])] = 1;
 			$buttonCombinations += $first;
 		}
-		$buttonCombinations += (processAllButtonCombos $buttons $first);
+		$buttonCombinations += (processAllButtonCombos $buttons $first 0);
 	}
 	return $buttonCombinations;
 }
 
-function processAllButtonCombos ($buttons, $combo) {
+function processAllButtonCombos ($buttons, $combo, $iteration) {
+	if ($iteration -gt 100) {return @();}
 	[string[]] $output = @();
 	foreach ($button in $buttons) {
 		$temp = (processCombo ($combo + $button)) -split ':';
@@ -43,7 +44,7 @@ function processAllButtonCombos ($buttons, $combo) {
 			if ($currNums[([int]$temp[0])] -eq 0) {
 				$currNums[([int]$temp[0])] = 1;
 				$output += ($combo + $button);
-				$output += processAllButtonCombos $buttons ($combo + $button);
+				$output += processAllButtonCombos $buttons ($combo + $button) ($iteration + 1);
 			}
 		}
 	}
